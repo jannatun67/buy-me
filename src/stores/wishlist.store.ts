@@ -1,40 +1,24 @@
-"use client";
-
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface WishlistStore {
-  productIds: string[];
-  toggle: (productId: string) => void;
-  add: (productId: string) => void;
-  remove: (productId: string) => void;
-  clear: () => void;
-  has: (productId: string) => boolean;
+interface WishlistState {
+  savedIds: string[];
+  toggleWishlist: (productId: string) => void;
+  isSaved: (productId: string) => boolean;
 }
 
-export const useWishlistStore = create<WishlistStore>()(
+export const useWishlistStore = create<WishlistState>()(
   persist(
     (set, get) => ({
-      productIds: [],
-      toggle: (productId) =>
+      savedIds: [],
+      toggleWishlist: (productId) =>
         set((state) => ({
-          productIds: state.productIds.includes(productId)
-            ? state.productIds.filter((id) => id !== productId)
-            : [...state.productIds, productId],
+          savedIds: state.savedIds.includes(productId)
+            ? state.savedIds.filter((id) => id !== productId)
+            : [...state.savedIds, productId],
         })),
-      add: (productId) =>
-        set((state) => ({
-          productIds: state.productIds.includes(productId)
-            ? state.productIds
-            : [...state.productIds, productId],
-        })),
-      remove: (productId) =>
-        set((state) => ({
-          productIds: state.productIds.filter((id) => id !== productId),
-        })),
-      clear: () => set({ productIds: [] }),
-      has: (productId) => get().productIds.includes(productId),
+      isSaved: (productId) => get().savedIds.includes(productId),
     }),
-    { name: "buy-me-wishlist" },
-  ),
+    { name: "buy-me-wishlist" }
+  )
 );

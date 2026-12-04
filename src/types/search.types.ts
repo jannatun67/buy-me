@@ -1,17 +1,21 @@
-import type { Product } from "./product.types";
+import { Product } from "./product.types";
 
-export interface SearchRequest {
-  query: string;
-  category?: string;
-  page?: number;
-  pageSize?: number;
-  sortBy?: "popular" | "price-low" | "price-high" | "newest";
-}
+export type SortFilterType = "lowest_price" | "in_stock" | "new" | "all";
 
 export interface SearchResponse {
-  items: Product[];
-  total: number;
-  page: number;
-  pageSize: number;
-  suggestions: string[];
+  query: string;
+  totalResults: number;
+  totalStores: number;
+  products: Product[];
+}
+
+export interface ImageScanResult {
+  confidence: number;
+  detectedName: string;
+  brand: string;
+  model: string;
+  matchingProducts: Pick<
+    Product,
+    "id" | "slug" | "title" | "price" | "storeCount" | "image"
+  >[];
 }

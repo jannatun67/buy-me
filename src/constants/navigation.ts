@@ -1,26 +1,10 @@
-import { routes } from "./routes";
+import { Home, Search, Camera, Percent, Heart } from "lucide-react";
+import { ROUTES } from "./routes";
 
-export interface NavigationItem {
-  label: string;
-  href: string;
-}
-
-export const mainNavigation: NavigationItem[] = [
-  { label: "Home", href: routes.home },
-  { label: "Categories", href: routes.categories },
-  { label: "Deals", href: routes.deals },
-  { label: "Price Tracker", href: routes.priceTracker },
-];
-
-export const accountNavigation: NavigationItem[] = [
-  { label: "Wishlist", href: routes.wishlist },
-  { label: "Notifications", href: routes.notifications },
-  { label: "History", href: routes.history },
-  { label: "Profile", href: routes.profile },
-];
-
-export const footerNavigation: NavigationItem[] = [
-  { label: "About", href: routes.about },
-  { label: "Contact", href: routes.contact },
-  { label: "Help", href: routes.help },
+export const BOTTOM_NAV_ITEMS = [
+  { label: "Home", href: ROUTES.HOME, icon: Home },
+  { label: "Search", href: ROUTES.SEARCH, icon: Search },
+  { label: "Scan", href: ROUTES.IMAGE_SEARCH, icon: Camera, isCenter: true },
+  { label: "Deals", href: ROUTES.DEALS, icon: Percent },
+  { label: "Saved", href: ROUTES.WISHLIST, icon: Heart },
 ];

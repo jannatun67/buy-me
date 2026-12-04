@@ -1,10 +1,3 @@
-export function formatPrice(
-  amount: number,
-  currency = "USD",
-  locale = "en-US",
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-  }).format(amount);
+export function formatBDTPrice(amount: number): string {
+  return `৳${amount.toLocaleString("en-IN")}`;
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { trendingProducts } from "@/data/home-data";
-import ProductCard from "@/components/products/product-card";
+import { ProductCard } from "@/components/products/product-card";
 
 export default function TrendingSection() {
   return (
@@ -20,7 +20,7 @@ export default function TrendingSection() {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {trendingProducts.map((product) => (
-          <ProductCard key={product.id} {...product} />
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
     </section>
