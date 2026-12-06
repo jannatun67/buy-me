@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useFilterStore } from "@/stores/filter.store";
 import { ROUTES } from "@/constants/routes";
+import { useAppBack } from "@/hooks/use-app-back";
 
 export function SearchHeader() {
   const router = useRouter();
+  const goBack = useAppBack();
   const { searchQuery, setSearchQuery } = useFilterStore();
 
   return (
@@ -17,7 +19,7 @@ export function SearchHeader() {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => router.back()}
+          onClick={goBack}
           className="h-10 w-10 shrink-0 rounded-lg border-slate-200 text-slate-700"
         >
           <ArrowLeft className="h-5 w-5" />

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { BottomNav } from "@/components/navbar/bottom-nav";
 
 export default function WebsiteLayout({
@@ -8,7 +9,9 @@ export default function WebsiteLayout({
   return (
     <div className="mx-auto min-h-screen max-w-md bg-[#F8FAFC] shadow-sm">
       <main>{children}</main>
-      <BottomNav />
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }
