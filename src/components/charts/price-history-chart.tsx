@@ -11,6 +11,24 @@ export function PriceHistoryChart({
   rangeLabel,
   data,
 }: PriceHistoryChartProps) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-900">
+            90-Day Price History
+          </h3>
+          <span className="font-mono text-xs font-medium text-slate-500">
+            {rangeLabel}
+          </span>
+        </div>
+        <p className="mt-4 text-center text-xs text-slate-400">
+          No historical price points recorded yet.
+        </p>
+      </div>
+    );
+  }
+
   const width = 300;
   const height = 110;
   const paddingX = 16;
@@ -23,7 +41,10 @@ export function PriceHistoryChart({
 
   const points = data.map((point, idx) => {
     const x =
-      paddingX + (idx / Math.max(data.length - 1, 1)) * (width - paddingX * 2);
+      data.length === 1
+        ? width / 2
+        : paddingX +
+          (idx / Math.max(data.length - 1, 1)) * (width - paddingX * 2);
     const y =
       height -
       paddingY -
@@ -50,7 +71,6 @@ export function PriceHistoryChart({
           viewBox={`0 0 ${width} ${height}`}
           className="h-28 w-full overflow-visible"
         >
-          {/* Dashed Horizontal Reference Lines */}
           <line
             x1={paddingX}
             y1={paddingY}
@@ -70,17 +90,17 @@ export function PriceHistoryChart({
             strokeDasharray="4 4"
           />
 
-          {/* Trend Line */}
-          <polyline
-            fill="none"
-            stroke="#6D28D9"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            points={polylinePoints}
-          />
+          {points.length > 1 && (
+            <polyline
+              fill="none"
+              stroke="#6D28D9"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={polylinePoints}
+            />
+          )}
 
-          {/* Current Lowest Price Green Dot */}
           {lastPoint && (
             <circle
               cx={lastPoint.x}

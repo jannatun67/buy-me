@@ -1,13 +1,22 @@
-import { SearchHeader } from "@/components/search/search-header";
-import { FilterChips } from "@/components/filters/filter-chips";
-import { SearchResultsView } from "@/features/search/search-results-view";
+import { Suspense } from "react";
+import { FilterDrawer } from "@/components/filters/filter-drawer";
+import { DesktopSearchView } from "@/features/search/desktop-search-view";
+import { MobileSearchView } from "@/features/search/mobile-search-view";
 
 export default function SearchPage() {
   return (
-    <div className="flex flex-col">
-      <SearchHeader />
-      <FilterChips />
-      <SearchResultsView />
-    </div>
+    <>
+      <FilterDrawer />
+      <Suspense
+        fallback={
+          <div className="px-4 py-12 text-center text-sm text-slate-500">
+            Loading search results...
+          </div>
+        }
+      >
+        <DesktopSearchView />
+        <MobileSearchView />
+      </Suspense>
+    </>
   );
 }

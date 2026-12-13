@@ -8,7 +8,7 @@ export interface DealItem {
   id: string;
   slug: string;
   title: string;
-  badgeText: string; // e.g., "6% Verified Drop", "Lowest in 90d"
+  badgeText: string;
   storeName: string;
   currentPrice: number;
   originalPrice: number;
@@ -17,29 +17,42 @@ export interface DealItem {
   storeUrl: string;
   category: DealFilterTab;
 }
-export interface ProductListResponse {
-  items: Product[];
+
+export interface PaginationMeta {
   total: number;
   page: number;
-  pageSize: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  meta: PaginationMeta;
 }
 
 export interface SavedProductItem {
   id: string;
   slug: string;
   title: string;
-  priceDropAmount: number; // e.g., 3500 means "-৳3,500", 0 means "No change"
+  priceDropAmount: number;
   currentPrice: number;
   cheapestStore: string;
   offerCount: number;
   image: string;
 }
+
 export type NotificationType = "target_reached" | "price_drop" | "back_in_stock";
 
 export type TrackingStatus = "target_reached" | "tracking_active";
 
+export interface PriceHistoryPoint {
+  date: string;
+  price: number;
+}
+
 export interface TrackedProductItem {
   id: string;
+  trackerId?: string;
   slug: string;
   title: string;
   image: string;
@@ -61,20 +74,6 @@ export interface NotificationItem {
   isRead: boolean;
 }
 
-export interface TrackedProductItem {
-  id: string;
-  slug: string;
-  title: string;
-  image: string;
-  status: TrackingStatus;
-  currentPrice: number;
-  lowestPrice: number;
-  highestPrice: number;
-  targetPrice: number;
-  priceHistory?: PriceHistoryPoint[];
-}
-
-
 export interface Product {
   id: string;
   slug: string;
@@ -87,11 +86,6 @@ export interface Product {
   inStock: boolean;
   isNew: boolean;
   category: string;
-}
-
-export interface PriceHistoryPoint {
-  date: string;
-  price: number;
 }
 
 export type CategoryIconKey =

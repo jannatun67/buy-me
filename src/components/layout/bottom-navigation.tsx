@@ -2,20 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  House,
-  Search,
-  Camera,
-  Percent,
-  Heart,
-} from "lucide-react";
+import { House, Search, Camera, Percent, Heart } from "lucide-react";
+import { ROUTES } from "@/constants/routes";
 
 const navItems = [
-  { label: "Home", href: "/", icon: House },
-  { label: "Search", href: "/search", icon: Search },
-  { label: "Scan", href: "/scan", icon: Camera },
-  { label: "Deals", href: "/deals", icon: Percent },
-  { label: "Saved", href: "/saved", icon: Heart },
+  { label: "Home", href: ROUTES.HOME, icon: House },
+  { label: "Search", href: ROUTES.SEARCH, icon: Search },
+  { label: "Scan", href: ROUTES.IMAGE_SEARCH, icon: Camera },
+  { label: "Deals", href: ROUTES.DEALS, icon: Percent },
+  { label: "Saved", href: ROUTES.WISHLIST, icon: Heart },
 ];
 
 export default function BottomNavigation() {

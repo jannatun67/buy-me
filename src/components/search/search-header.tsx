@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Camera } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useFilterStore } from "@/stores/filter.store";
+import { useFilterStore, useSearchHistoryStore } from "@/stores/filter.store";
 import { ROUTES } from "@/constants/routes";
 import { useAppBack } from "@/hooks/use-app-back";
 
@@ -12,11 +12,24 @@ export function SearchHeader() {
   const router = useRouter();
   const goBack = useAppBack();
   const { searchQuery, setSearchQuery } = useFilterStore();
+  const addHistoryQuery = useSearchHistoryStore((state) => state.addQuery);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      addHistoryQuery(trimmed);
+      router.replace(`${ROUTES.SEARCH}?q=${encodeURIComponent(trimmed)}`);
+    } else {
+      router.replace(ROUTES.SEARCH);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 bg-white px-4 pt-3 pb-2">
-      <div className="flex items-center gap-2.5">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
         <Button
+          type="button"
           variant="outline"
           size="icon"
           onClick={goBack}
@@ -43,7 +56,7 @@ export function SearchHeader() {
             <Camera className="h-5 w-5" />
           </button>
         </div>
-      </div>
+      </form>
     </header>
   );
 }

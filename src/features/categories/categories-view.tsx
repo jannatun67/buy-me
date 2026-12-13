@@ -12,7 +12,7 @@ export function CategoriesView() {
   });
 
   return (
-    <div className="flex flex-col">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col bg-[#F8FAFC] text-[#172033] md:hidden">
       <CategoriesHeader />
 
       <section className="px-4 pt-3.5 pb-24">

@@ -2,14 +2,32 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
+import { logoutUser } from "@/services/auth.api";
+import { useAuthStore } from "@/stores/auth.store";
+import { useWishlistStore } from "@/stores/wishlist.store";
 
 export function AccountSupportCard() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { accessToken, clearSession } = useAuthStore();
+  const setSavedIds = useWishlistStore((state) => state.setSavedIds);
 
-  const handleSignOut = () => {
-    router.push(ROUTES.LOGIN);
+  const handleSignOut = async () => {
+    try {
+      if (accessToken) {
+        await logoutUser();
+      }
+    } catch {
+      // Clear local session regardless of network outcome
+    } finally {
+      clearSession();
+      setSavedIds([]);
+      queryClient.clear();
+      router.push(ROUTES.LOGIN);
+    }
   };
 
   return (
@@ -22,13 +40,22 @@ export function AccountSupportCard() {
         <ChevronRight className="h-4 w-4 text-slate-400" />
       </Link>
 
-      <button
-        type="button"
-        onClick={handleSignOut}
-        className="flex w-full items-center px-4 py-3.5 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50/50"
-      >
-        Sign Out
-      </button>
+      {accessToken ? (
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="flex w-full items-center px-4 py-3.5 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50/50"
+        >
+          Sign Out
+        </button>
+      ) : (
+        <Link
+          href={ROUTES.LOGIN}
+          className="flex w-full items-center px-4 py-3.5 text-left text-xs font-semibold text-[#5B21B6] transition hover:bg-slate-50/80"
+        >
+          Sign In
+        </Link>
+      )}
     </div>
   );
 }

@@ -1,290 +1,278 @@
-import { CategoryItem, DealFilterTab, DealItem, NotificationItem, ProductDetails, TrackedProductItem } from "@/types/product.types";
+import { apiClient } from "./api-client";
+import type {
+  CategoryIconKey,
+  CategoryItem,
+  DealFilterTab,
+  DealItem,
+  NotificationItem,
+  PaginatedResponse,
+  Product,
+  ProductDetails,
+  StoreOffer,
+  TrackedProductItem,
+} from "@/types/product.types";
 
-export async function fetchProductBySlug(
-  slug: string
-): Promise<ProductDetails> {
-  // Simulate API delay
-  await new Promise((res) => setTimeout(res, 250));
+interface BackendCategory {
+  _id?: string;
+  id?: string;
+  name: string;
+  slug: string;
+  iconKey: CategoryIconKey;
+  itemCount: number;
+}
 
+interface BackendStoreRef {
+  _id?: string;
+  id?: string;
+  name: string;
+  slug?: string;
+  websiteUrl?: string;
+}
+
+interface BackendOffer {
+  store: BackendStoreRef | string;
+  price: number;
+  deliveryCharge: number;
+  totalPrice: number;
+  productUrl: string;
+  inStock: boolean;
+}
+
+interface BackendPricePoint {
+  date: string;
+  price: number;
+}
+
+interface BackendProduct {
+  _id?: string;
+  id?: string;
+  title: string;
+  fullTitle: string;
+  slug: string;
+  brand: string;
+  modelNumber?: string;
+  category: BackendCategory | string;
+  image: string;
+  inStock: boolean;
+  isNewRelease: boolean;
+  lowestPrice: number;
+  highestPrice: number;
+  savings: number;
+  storeCount: number;
+  offers: BackendOffer[];
+  priceHistory: BackendPricePoint[];
+}
+
+const VALID_ICON_KEYS = new Set<CategoryIconKey>([
+  "smartphone",
+  "laptop",
+  "monitor",
+  "tablet",
+  "watch",
+  "headphones",
+  "camera",
+  "tv",
+  "refrigerator",
+  "gamepad",
+  "shirt",
+  "cpu",
+]);
+
+function mapCategory(raw: BackendCategory): CategoryItem {
+  const iconKey = VALID_ICON_KEYS.has(raw.iconKey) ? raw.iconKey : "cpu";
   return {
-    id: "1",
-    slug,
-    brand: "Apple",
-    model: "Model A2849",
-    title: "iPhone 15 Pro Max",
-    fullTitle: "iPhone 15 Pro Max 256GB",
-    price: 148500,
-    lowestPrice: 148500,
-    highestPrice: 156120,
-    savings: 7620,
-    storeName: "Pickaboo",
-    storeCount: 6,
-    image: "/images/iphone-15-pro-max.png",
-    inStock: true,
-    isNew: false,
-    category: "smartphones",
-    offers: [
-      {
-        id: "offer-1",
-        storeName: "Pickaboo",
-        itemPrice: 148500,
-        deliveryCharge: 0,
-        totalPrice: 148500,
-        inStock: true,
-        isBestPrice: true,
-        storeUrl: "https://www.pickaboo.com",
-      },
-      {
-        id: "offer-2",
-        storeName: "Gadget & Gear",
-        itemPrice: 149900,
-        deliveryCharge: 60,
-        totalPrice: 149960,
-        inStock: true,
-        isBestPrice: false,
-        storeUrl: "https://gadgetandgear.com",
-      },
-      {
-        id: "offer-3",
-        storeName: "Star Tech",
-        itemPrice: 151500,
-        deliveryCharge: 100,
-        totalPrice: 151600,
-        inStock: true,
-        isBestPrice: false,
-        storeUrl: "https://www.startech.com.bd",
-      },
-    ],
-    priceHistoryRange: "Sep-Dec",
-    priceHistory: [
-      { date: "Sep 01", price: 155000 },
-      { date: "Sep 25", price: 153800 },
-      { date: "Oct 18", price: 155600 },
-      { date: "Nov 10", price: 151800 },
-      { date: "Nov 28", price: 150100 },
-      { date: "Dec 04", price: 148500 },
-    ],
+    id: raw.id ?? raw._id ?? raw.slug,
+    slug: raw.slug,
+    name: raw.name,
+    itemCount: raw.itemCount ?? 0,
+    iconKey,
   };
 }
 
-const MOCK_DEALS: DealItem[] = [
-  {
-    id: "deal-1",
-    slug: "asus-rog-zephyrus-g16",
-    title: "ASUS ROG Zephyrus G16",
-    badgeText: "6% Verified Drop",
-    storeName: "Star Tech",
-    currentPrice: 189000,
-    originalPrice: 201000,
-    storeCount: 4,
-    image: "/images/asus-rog-zephyrus-g16.png",
-    storeUrl: "https://www.startech.com.bd",
-    category: "todays_best",
-  },
-  {
-    id: "deal-2",
-    slug: "ipad-air-m2-11",
-    title: 'Apple iPad Air M2 11"',
-    badgeText: "7% Verified Drop",
-    storeName: "Gadget & Gear",
-    currentPrice: 74500,
-    originalPrice: 80000,
-    storeCount: 5,
-    image: "/images/ipad-air-m2.png",
-    storeUrl: "https://gadgetandgear.com",
-    category: "biggest_drops",
-  },
-  {
-    id: "deal-3",
-    slug: "sony-wh-1000xm5",
-    title: "Sony WH-1000XM5 ANC",
-    badgeText: "Lowest in 90d",
-    storeName: "Daraz",
-    currentPrice: 34900,
-    originalPrice: 38500,
-    storeCount: 7,
-    image: "/images/sony-wh-1000xm5.png",
-    storeUrl: "https://www.daraz.com.bd",
-    category: "cheapest",
-  },
-];
+function mapProductSummary(raw: BackendProduct): Product {
+  const sortedOffers = [...(raw.offers ?? [])].sort(
+    (a, b) => a.totalPrice - b.totalPrice
+  );
+  const bestOffer = sortedOffers[0];
+  const storeName =
+    bestOffer && typeof bestOffer.store === "object"
+      ? bestOffer.store.name
+      : "Buy Me";
+  const categorySlug =
+    typeof raw.category === "object" ? raw.category.slug : raw.category;
 
-export async function fetchBestDeals(
-  tab: DealFilterTab
-): Promise<DealItem[]> {
-  await new Promise((res) => setTimeout(res, 200));
+  return {
+    id: raw.id ?? raw._id ?? raw.slug,
+    slug: raw.slug,
+    brand: raw.brand,
+    title: raw.title,
+    price: raw.lowestPrice,
+    storeName,
+    storeCount: raw.storeCount,
+    image: raw.image,
+    inStock: raw.inStock,
+    isNew: raw.isNewRelease,
+    category: categorySlug,
+  };
+}
 
-  if (tab === "todays_best") {
-    return MOCK_DEALS;
+function formatShortDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
   }
-
-  if (tab === "cheapest") {
-    return [...MOCK_DEALS].sort((a, b) => a.currentPrice - b.currentPrice);
-  }
-
-  return MOCK_DEALS.filter((d) => d.category === tab || tab === "trending");
+  return date.toLocaleDateString("en-US", { month: "short", day: "2-digit" });
 }
 
-const MOCK_TRACKED_PRODUCTS: TrackedProductItem[] = [
-  {
-    id: "1",
-    slug: "iphone-15-pro-max",
-    title: "iPhone 15 Pro Max 256GB",
-    image: "/images/iphone-15-pro-max.png",
-    status: "target_reached",
-    currentPrice: 148500,
-    lowestPrice: 148500,
-    highestPrice: 158000,
-    targetPrice: 150000,
-    priceHistory: [
-      { date: "Sep 15", price: 156000 },
-      { date: "Oct 05", price: 154500 },
-      { date: "Oct 25", price: 155200 },
-      { date: "Nov 15", price: 151500 },
-      { date: "Dec 06", price: 148500 },
-    ],
-  },
-  {
-    id: "4",
-    slug: "sony-wh-1000xm5",
-    title: "Sony WH-1000XM5 ANC",
-    image: "/images/sony-wh-1000xm5.png",
-    status: "tracking_active",
-    currentPrice: 34900,
-    lowestPrice: 33500,
-    highestPrice: 38500,
-    targetPrice: 32000,
-  },
-];
+function mapProductDetails(raw: BackendProduct): ProductDetails {
+  const summary = mapProductSummary(raw);
+  const sortedOffers = [...(raw.offers ?? [])].sort(
+    (a, b) => a.totalPrice - b.totalPrice
+  );
+  const minTotal = sortedOffers[0]?.totalPrice ?? raw.lowestPrice;
 
-export async function fetchTrackedProducts(): Promise<TrackedProductItem[]> {
-  await new Promise((res) => setTimeout(res, 200));
-  return MOCK_TRACKED_PRODUCTS;
+  const offers: StoreOffer[] = sortedOffers.map((offer, index) => {
+    const storeObj =
+      typeof offer.store === "object" ? offer.store : undefined;
+    const storeId = storeObj?._id ?? storeObj?.id ?? `offer-${index}`;
+    return {
+      id: `${storeId}-${index}`,
+      storeName: storeObj?.name ?? "Store",
+      itemPrice: offer.price,
+      deliveryCharge: offer.deliveryCharge ?? 0,
+      totalPrice: offer.totalPrice,
+      inStock: offer.inStock,
+      isBestPrice: offer.totalPrice === minTotal,
+      storeUrl: offer.productUrl || storeObj?.websiteUrl || "#",
+    };
+  });
+
+  const history = (raw.priceHistory ?? []).map((point) => ({
+    date: formatShortDate(point.date),
+    price: point.price,
+  }));
+
+  const rangeLabel =
+    history.length >= 2
+      ? `${history[0].date} - ${history[history.length - 1].date}`
+      : history[0]?.date ?? "Recent";
+
+  return {
+    ...summary,
+    model: raw.modelNumber || raw.slug.toUpperCase(),
+    fullTitle: raw.fullTitle || raw.title,
+    lowestPrice: raw.lowestPrice,
+    highestPrice: raw.highestPrice,
+    savings: raw.savings,
+    offers,
+    priceHistoryRange: rangeLabel,
+    priceHistory: history,
+  };
 }
 
-const MOCK_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "notif-1",
-    productSlug: "iphone-15-pro-max",
-    type: "target_reached",
-    title: "Target Price Reached",
-    description: "iPhone 15 Pro Max dropped to ৳1,48,500 at Pickaboo.",
-    timestamp: "12 mins ago",
-    isRead: false,
-  },
-  {
-    id: "notif-2",
-    productSlug: "galaxy-s24-ultra",
-    type: "price_drop",
-    title: "Price Dropped ৳2,000",
-    description: "Galaxy S24 Ultra is now ৳1,24,000 at Pickaboo.",
-    timestamp: "2 hours ago",
-    isRead: false,
-  },
-  {
-    id: "notif-3",
-    productSlug: "sony-wh-1000xm5",
-    type: "back_in_stock",
-    title: "Back in Stock",
-    description: "Sony WH-1000XM5 is available again at Star Tech.",
-    timestamp: "Yesterday",
-    isRead: true,
-  },
-];
-
-export async function fetchNotifications(): Promise<NotificationItem[]> {
-  await new Promise((res) => setTimeout(res, 200));
-  return MOCK_NOTIFICATIONS;
+export async function fetchProductsList(params?: {
+  q?: string;
+  categorySlug?: string;
+  sort?: "lowest_price" | "highest_price" | "savings" | "newest";
+  inStock?: boolean;
+  isNewRelease?: boolean;
+  limit?: number;
+}): Promise<Product[]> {
+  const { data } = await apiClient.get<PaginatedResponse<BackendProduct>>(
+    "/products",
+    { params }
+  );
+  return (data.items ?? []).map(mapProductSummary);
 }
 
-const MOCK_CATEGORIES: CategoryItem[] = [
-  {
-    id: "cat-1",
-    slug: "smartphones",
-    name: "Smartphones",
-    itemCount: 1240,
-    iconKey: "smartphone",
-  },
-  {
-    id: "cat-2",
-    slug: "laptops",
-    name: "Laptops",
-    itemCount: 860,
-    iconKey: "laptop",
-  },
-  {
-    id: "cat-3",
-    slug: "computers",
-    name: "Computers",
-    itemCount: 740,
-    iconKey: "monitor",
-  },
-  {
-    id: "cat-4",
-    slug: "tablets",
-    name: "Tablets",
-    itemCount: 310,
-    iconKey: "tablet",
-  },
-  {
-    id: "cat-5",
-    slug: "smart-watches",
-    name: "Smart Watches",
-    itemCount: 490,
-    iconKey: "watch",
-  },
-  {
-    id: "cat-6",
-    slug: "headphones",
-    name: "Headphones",
-    itemCount: 540,
-    iconKey: "headphones",
-  },
-  {
-    id: "cat-7",
-    slug: "cameras",
-    name: "Cameras",
-    itemCount: 220,
-    iconKey: "camera",
-  },
-  {
-    id: "cat-8",
-    slug: "tvs",
-    name: "TVs",
-    itemCount: 390,
-    iconKey: "tv",
-  },
-  {
-    id: "cat-9",
-    slug: "appliances",
-    name: "Appliances",
-    itemCount: 610,
-    iconKey: "refrigerator",
-  },
-  {
-    id: "cat-10",
-    slug: "gaming",
-    name: "Gaming",
-    itemCount: 620,
-    iconKey: "gamepad",
-  },
-  {
-    id: "cat-11",
-    slug: "fashion",
-    name: "Fashion",
-    itemCount: 1980,
-    iconKey: "shirt",
-  },
-  {
-    id: "cat-12",
-    slug: "electronics",
-    name: "Electronics",
-    itemCount: 940,
-    iconKey: "cpu",
-  },
-];
+export async function fetchProductBySlug(slug: string): Promise<ProductDetails> {
+  const { data } = await apiClient.get<BackendProduct>(
+    `/products/${encodeURIComponent(slug)}`
+  );
+  return mapProductDetails(data);
+}
+
+export async function fetchBestDeals(tab: DealFilterTab): Promise<DealItem[]> {
+  const { data } = await apiClient.get<PaginatedResponse<DealItem>>("/deals", {
+    params: { tab, limit: 20 },
+  });
+  return data.items ?? [];
+}
 
 export async function fetchAllCategories(): Promise<CategoryItem[]> {
-  await new Promise((res) => setTimeout(res, 150));
-  return MOCK_CATEGORIES;
+  const { data } = await apiClient.get<PaginatedResponse<BackendCategory>>(
+    "/categories",
+    { params: { limit: 50 } }
+  );
+  return (data.items ?? []).map(mapCategory);
+}
+
+export async function fetchCategoryBySlug(
+  slug: string
+): Promise<CategoryItem> {
+  const { data } = await apiClient.get<BackendCategory>(
+    `/categories/${encodeURIComponent(slug)}`
+  );
+  return mapCategory(data);
+}
+
+export async function fetchTrackedProducts(): Promise<TrackedProductItem[]> {
+  const { data } =
+    await apiClient.get<TrackedProductItem[]>("/price-tracker");
+  return data;
+}
+
+export async function trackProduct(
+  productId: string,
+  targetPrice: number
+): Promise<TrackedProductItem> {
+  const { data } = await apiClient.post<TrackedProductItem>("/price-tracker", {
+    productId,
+    targetPrice,
+  });
+  return data;
+}
+
+export async function updateTrackedTargetPrice(
+  productId: string,
+  targetPrice: number
+): Promise<TrackedProductItem> {
+  const { data } = await apiClient.patch<TrackedProductItem>(
+    `/price-tracker/${encodeURIComponent(productId)}`,
+    { targetPrice }
+  );
+  return data;
+}
+
+export async function untrackProduct(productId: string): Promise<void> {
+  await apiClient.delete(`/price-tracker/${encodeURIComponent(productId)}`);
+}
+
+export interface NotificationsResponse {
+  items: NotificationItem[];
+  unreadCount: number;
+}
+
+export async function fetchNotifications(): Promise<NotificationsResponse> {
+  const { data } =
+    await apiClient.get<NotificationsResponse>("/notifications");
+  return {
+    items: data.items ?? [],
+    unreadCount: data.unreadCount ?? 0,
+  };
+}
+
+export async function fetchUnreadNotificationCount(): Promise<number> {
+  const { data } = await apiClient.get<{ unreadCount: number }>(
+    "/notifications/unread-count"
+  );
+  return data.unreadCount ?? 0;
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  await apiClient.patch(`/notifications/${encodeURIComponent(id)}/read`);
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await apiClient.patch("/notifications/read-all");
 }

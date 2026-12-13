@@ -18,17 +18,17 @@ const ICON_CONFIG: Record<
   target_reached: {
     icon: BellRing,
     wrapperClass: "bg-[#DCFCE7]",
-    iconClass: "text-[#15803D]",
+    iconClass: "text-[#14532D]",
   },
   price_drop: {
     icon: TrendingDown,
-    wrapperClass: "bg-[#F3E8FF]",
-    iconClass: "text-[#6D28D9]",
+    wrapperClass: "bg-[#F4F1FF]",
+    iconClass: "text-[#532CD8]",
   },
   back_in_stock: {
     icon: PackageCheck,
-    wrapperClass: "bg-slate-100",
-    iconClass: "text-slate-600",
+    wrapperClass: "bg-[#F1F5F9]",
+    iconClass: "text-[#475569]",
   },
 };
 
@@ -44,46 +44,42 @@ export function NotificationCard({
       href={ROUTES.PRODUCT_DETAILS(notification.productSlug)}
       onClick={() => onMarkRead(notification.id)}
       className={cn(
-        "block rounded-2xl border bg-white p-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition",
+        "flex items-start gap-3 rounded-[16px] border bg-white p-3.5 transition-colors md:gap-4 md:p-5",
         notification.isRead
-          ? "border-slate-200/80 hover:border-slate-300"
-          : "border-[#C4B5FD] hover:border-[#A78BFA]"
+          ? "border-[#E2E8F0] hover:border-[#532CD8]"
+          : "border-[#532CD8]/40 hover:border-[#532CD8]"
       )}
     >
-      <div className="flex items-start gap-3">
-        {/* Left Circular Type Icon */}
-        <div
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-            wrapperClass
+      <div
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full md:h-10 md:w-10",
+          wrapperClass
+        )}
+      >
+        <Icon className={cn("h-4 w-4 md:h-5 md:w-5", iconClass)} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[14px] leading-5 font-semibold text-[#172033] md:text-[16px] md:leading-[22px]">
+            {notification.title}
+          </h2>
+
+          {!notification.isRead && (
+            <span
+              aria-label="Unread notification"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#532CD8] md:h-2.5 md:w-2.5"
+            />
           )}
-        >
-          <Icon className={cn("h-4 w-4", iconClass)} />
         </div>
 
-        {/* Middle Content */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              {notification.title}
-            </h2>
+        <p className="mt-0.5 text-[12px] leading-4 text-[#475569] md:mt-1 md:text-[14px] md:leading-5">
+          {notification.description}
+        </p>
 
-            {!notification.isRead && (
-              <span
-                aria-label="Unread notification"
-                className="h-2 w-2 shrink-0 rounded-full bg-[#6D28D9]"
-              />
-            )}
-          </div>
-
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            {notification.description}
-          </p>
-
-          <p className="mt-1.5 text-[11px] font-medium text-slate-400">
-            {notification.timestamp}
-          </p>
-        </div>
+        <p className="mt-1 text-[12px] leading-4 text-[#64748B] md:mt-1.5">
+          {notification.timestamp}
+        </p>
       </div>
     </Link>
   );

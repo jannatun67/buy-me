@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
 import { X, Sparkles, Upload, Camera } from "lucide-react";
+import { ProductImage } from "@/components/ui/product-image";
 
 interface ImagePreviewCardProps {
   previewUrl: string | null;
@@ -24,12 +24,12 @@ export function ImagePreviewCard({
     const file = e.target.files?.[0];
     if (file) {
       onImageSelect(file);
+      e.target.value = "";
     }
   };
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-      {/* Preview Box */}
       <div className="relative mx-auto flex h-44 w-44 items-center justify-center rounded-2xl border border-slate-100 bg-[#F8FAFC] p-3">
         {previewUrl ? (
           <>
@@ -43,7 +43,7 @@ export function ImagePreviewCard({
             </button>
 
             <div className="relative h-32 w-32">
-              <Image
+              <ProductImage
                 src={previewUrl}
                 alt="Scanned product preview"
                 fill
@@ -58,7 +58,6 @@ export function ImagePreviewCard({
         )}
       </div>
 
-      {/* AI Status */}
       {previewUrl && (
         <div className="mt-3.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#6D28D9]">
           <Sparkles className="h-4 w-4" />
@@ -68,7 +67,6 @@ export function ImagePreviewCard({
         </div>
       )}
 
-      {/* Hidden File Inputs */}
       <input
         ref={galleryInputRef}
         type="file"
@@ -85,7 +83,6 @@ export function ImagePreviewCard({
         className="hidden"
       />
 
-      {/* Gallery & Camera Action Buttons */}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button
           type="button"

@@ -1,106 +1,87 @@
-import { Product } from "@/types/product.types";
-import { ImageScanResult, SearchResponse, SortFilterType } from "@/types/search.types";
+import { apiClient } from "./api-client";
+import type {
+  DesktopSortOption,
+  ImageScanResult,
+  SearchResponse,
+  SortFilterType,
+} from "@/types/search.types";
 
-const MOCK_PRODUCTS: Product[] = [
-  {
-    id: "1",
-    slug: "iphone-15-pro-max",
-    brand: "Apple",
-    title: "iPhone 15 Pro Max",
-    price: 148500,
-    storeName: "Pickaboo",
-    storeCount: 6,
-    image: "/images/iphone-15-pro-max.png",
-    inStock: true,
-    isNew: false,
-    category: "smartphones",
-  },
-  {
-    id: "2",
-    slug: "macbook-air-m3",
-    brand: "Apple",
-    title: "MacBook Air M3",
-    price: 129500,
-    storeName: "Star Tech",
-    storeCount: 5,
-    image: "/images/macbook-air-m3.png",
-    inStock: true,
-    isNew: true,
-    category: "laptops",
-  },
-  {
-    id: "3",
-    slug: "ipad-air-m2-11",
-    brand: "Apple",
-    title: 'iPad Air M2 11"',
-    price: 74500,
-    storeName: "Gadget & Gear",
-    storeCount: 5,
-    image: "/images/ipad-air-m2.png",
-    inStock: true,
-    isNew: true,
-    category: "tablets",
-  },
-  {
-    id: "4",
-    slug: "sony-wh-1000xm5",
-    brand: "Sony",
-    title: "Sony WH-1000XM5",
-    price: 34900,
-    storeName: "Daraz",
-    storeCount: 7,
-    image: "/images/sony-wh-1000xm5.png",
-    inStock: true,
-    isNew: false,
-    category: "audio",
-  },
-];
+export interface SearchProductsParams {
+  query?: string;
+  filter?: SortFilterType;
+  sort?: DesktopSortOption;
+  category?: string;
+  brand?: string;
+  inStock?: boolean;
+  isNew?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+  limit?: number;
+}
 
 export async function fetchSearchResults(
-  query: string,
-  filter: SortFilterType
+  params: SearchProductsParams
 ): Promise<SearchResponse> {
-  // Simulate API delay
-  await new Promise((res) => setTimeout(res, 200));
+  const queryParams: Record<string, string | number | boolean> = {
+    limit: params.limit ?? 12,
+    page: params.page ?? 1,
+  };
 
-  let filtered = [...MOCK_PRODUCTS];
-
-  if (filter === "in_stock") {
-    filtered = filtered.filter((p) => p.inStock);
-  } else if (filter === "new") {
-    filtered = filtered.filter((p) => p.isNew);
-  } else if (filter === "lowest_price") {
-    filtered.sort((a, b) => a.price - b.price);
+  if (params.filter) {
+    queryParams.filter = params.filter;
+  }
+  if (params.sort) {
+    queryParams.sort = params.sort;
+  }
+  if (params.query?.trim()) {
+    queryParams.q = params.query.trim();
+  }
+  if (params.category?.trim()) {
+    queryParams.category = params.category.trim();
+  }
+  if (params.brand?.trim()) {
+    queryParams.brand = params.brand.trim();
+  }
+  if (params.inStock !== undefined) {
+    queryParams.inStock = params.inStock;
+  }
+  if (params.isNew !== undefined) {
+    queryParams.isNew = params.isNew;
+  }
+  if (params.minPrice !== undefined && !Number.isNaN(params.minPrice)) {
+    queryParams.minPrice = params.minPrice;
+  }
+  if (params.maxPrice !== undefined && !Number.isNaN(params.maxPrice)) {
+    queryParams.maxPrice = params.maxPrice;
   }
 
-  return {
-    query,
-    totalResults: 48,
-    totalStores: 14,
-    products: filtered,
-  };
+  const { data } = await apiClient.get<SearchResponse>("/search", {
+    params: queryParams,
+  });
+  return data;
 }
 
 export async function analyzeProductImage(
-  _file: File | null
+  file: File | null,
+  hint?: string
 ): Promise<ImageScanResult> {
-  // Simulate AI visual scan delay
-  await new Promise((res) => setTimeout(res, 500));
+  const formData = new FormData();
+  if (file) {
+    formData.append("file", file);
+  }
+  if (hint?.trim()) {
+    formData.append("hint", hint.trim());
+  }
 
-  return {
-    confidence: 98,
-    detectedName: "Sony WH-1000XM5",
-    brand: "Sony",
-    model: "WH-1000XM5/B",
-    matchingProducts: [
-      {
-        id: "4",
-        slug: "sony-wh-1000xm5",
-        title: "Sony WH-1000XM5 Black",
-        price: 34900,
-        storeCount: 7,
-        image: "/images/sony-wh-1000xm5.png",
+  const { data } = await apiClient.post<ImageScanResult>(
+    "/image-search",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
       },
-    ],
-  };
+    }
+  );
+  return data;
 }

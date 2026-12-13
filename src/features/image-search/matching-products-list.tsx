@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 import { formatBDTPrice } from "@/lib/format-price";
 import { ImageScanResult } from "@/types/search.types";
+import { ProductImage } from "@/components/ui/product-image";
 
 interface MatchingProductsListProps {
   products: ImageScanResult["matchingProducts"];
@@ -29,7 +29,7 @@ export function MatchingProductsList({ products }: MatchingProductsListProps) {
           >
             <div className="flex items-center gap-3">
               <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-[#F8FAFC] p-1.5">
-                <Image
+                <ProductImage
                   src={item.image}
                   alt={item.title}
                   fill

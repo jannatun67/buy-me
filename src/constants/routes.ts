@@ -13,4 +13,6 @@ export const ROUTES = {
   PROFILE: "/profile",
   HELP: "/help",
   LOGIN: "/login",
+  ADMIN: "/admin",
+  DASHBOARD: "/dashboard",
 } as const;

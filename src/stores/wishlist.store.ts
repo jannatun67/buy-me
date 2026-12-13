@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 
 interface WishlistState {
   savedIds: string[];
+  setSavedIds: (ids: string[]) => void;
   toggleWishlist: (productId: string) => void;
   removeFromWishlist: (productId: string) => void;
   isSaved: (productId: string) => boolean;
@@ -11,7 +12,8 @@ interface WishlistState {
 export const useWishlistStore = create<WishlistState>()(
   persist(
     (set, get) => ({
-      savedIds: ["1", "2", "5"],
+      savedIds: [],
+      setSavedIds: (savedIds) => set({ savedIds }),
       toggleWishlist: (productId) =>
         set((state) => ({
           savedIds: state.savedIds.includes(productId)

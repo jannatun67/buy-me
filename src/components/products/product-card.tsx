@@ -1,25 +1,24 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { Product } from "@/types/product.types";
 import { formatBDTPrice } from "@/lib/format-price";
-import { useWishlistStore } from "@/stores/wishlist.store";
+import { useWishlistAction } from "@/hooks/use-wishlist-action";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
+import { ProductImage } from "@/components/ui/product-image";
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { toggleWishlist, isSaved } = useWishlistStore();
+  const { toggleWishlist, isSaved } = useWishlistAction();
   const saved = isSaved(product.id);
 
   return (
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-      {/* Image Box with Store Badge */}
       <div>
         <div className="relative mb-3 flex aspect-square w-full items-center justify-center rounded-xl bg-[#F8FAFC] p-3">
           <span className="absolute top-2.5 left-2.5 z-10 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">
@@ -27,7 +26,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
 
           <div className="relative h-28 w-28">
-            <Image
+            <ProductImage
               src={product.image}
               alt={product.title}
               fill
@@ -37,7 +36,6 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
 
-        {/* Product Info */}
         <p className="text-[11px] font-medium text-slate-500">{product.brand}</p>
         <h3 className="mt-0.5 line-clamp-1 text-sm font-bold text-slate-900">
           {product.title}
@@ -50,7 +48,6 @@ export function ProductCard({ product }: ProductCardProps) {
         </p>
       </div>
 
-      {/* Bottom Actions: Compare & Wishlist */}
       <div className="mt-3 flex items-center gap-2">
         <Link
           href={ROUTES.PRODUCT_DETAILS(product.slug)}

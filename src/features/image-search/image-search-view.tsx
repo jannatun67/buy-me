@@ -1,56 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { analyzeProductImage } from "@/services/search.api";
 import { useFilterStore } from "@/stores/filter.store";
 import { ROUTES } from "@/constants/routes";
-import { ImageScanResult } from "@/types/search.types";
+import type { ImageScanResult } from "@/types/search.types";
 import { ImagePreviewCard } from "./image-preview-card";
 import { DetectedProductCard } from "./detected-product-card";
 import { MatchingProductsList } from "./matching-products-list";
 
-const INITIAL_SCAN_DATA: ImageScanResult = {
-  confidence: 98,
-  detectedName: "Sony WH-1000XM5",
-  brand: "Sony",
-  model: "WH-1000XM5/B",
-  matchingProducts: [
-    {
-      id: "4",
-      slug: "sony-wh-1000xm5",
-      title: "Sony WH-1000XM5 Black",
-      price: 34900,
-      storeCount: 7,
-      image: "/images/sony-wh-1000xm5.png",
-    },
-  ],
-};
-
 export function ImageSearchView() {
   const router = useRouter();
-  const { setSearchQuery } = useFilterStore();
+  const { setSearchQuery, pendingScanFile, setPendingScanFile } =
+    useFilterStore();
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    "/images/sony-wh-1000xm5.png"
+  const [initialFile] = useState<File | null>(pendingScanFile);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(() =>
+    pendingScanFile ? URL.createObjectURL(pendingScanFile) : null
   );
-  const [scanResult, setScanResult] = useState<ImageScanResult | null>(
-    INITIAL_SCAN_DATA
-  );
-  const [editableName, setEditableName] = useState(
-    INITIAL_SCAN_DATA.detectedName
-  );
+  const [scanResult, setScanResult] = useState<ImageScanResult | null>(null);
+  const [editableName, setEditableName] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const scanMutation = useMutation({
-    mutationFn: analyzeProductImage,
+    mutationFn: (file: File) => analyzeProductImage(file),
     onSuccess: (data) => {
+      setErrorMessage(null);
       setScanResult(data);
       setEditableName(data.detectedName);
     },
+    onError: () => {
+      setErrorMessage("Could not analyze image. Please try another photo.");
+    },
   });
 
+  useEffect(() => {
+    if (initialFile) {
+      setPendingScanFile(null);
+      scanMutation.mutate(initialFile);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
   const handleImageSelect = (file: File) => {
+    setErrorMessage(null);
     const objectUrl = URL.createObjectURL(file);
     setPreviewUrl(objectUrl);
     scanMutation.mutate(file);
@@ -60,12 +63,15 @@ export function ImageSearchView() {
     setPreviewUrl(null);
     setScanResult(null);
     setEditableName("");
+    setErrorMessage(null);
   };
 
   const handleSearchProduct = () => {
     if (!editableName.trim()) return;
     setSearchQuery(editableName.trim());
-    router.push(ROUTES.SEARCH);
+    router.push(
+      `${ROUTES.SEARCH}?q=${encodeURIComponent(editableName.trim())}`
+    );
   };
 
   return (
@@ -76,6 +82,12 @@ export function ImageSearchView() {
         onImageSelect={handleImageSelect}
         onClearImage={handleClearImage}
       />
+
+      {errorMessage && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-center text-xs font-medium text-rose-700">
+          {errorMessage}
+        </div>
+      )}
 
       {scanResult && !scanMutation.isPending && (
         <>

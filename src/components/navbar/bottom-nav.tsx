@@ -6,70 +6,66 @@ import { BOTTOM_NAV_ITEMS } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 
-export function BottomNav() {
+export function BottomNav({ isStatic = false }: { isStatic?: boolean }) {
   const pathname = usePathname();
 
-  // Hide global bottom nav on product details page (uses StickyBestDealBar instead)
   if (pathname?.startsWith("/product/")) {
     return null;
   }
 
   return (
-    <nav className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white px-2 pt-1.5 pb-2">
-      <div className="mx-auto flex max-w-md items-end justify-around">
-        {BOTTOM_NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            pathname === item.href ||
-            (item.href === ROUTES.WISHLIST && pathname === ROUTES.PRICE_TRACKER) ||
-            (item.href === ROUTES.SEARCH && pathname?.startsWith(ROUTES.CATEGORIES));
+    <nav
+      aria-label="Bottom Navigation"
+      className={cn(
+        "right-0 bottom-0 left-0 z-40 mx-auto grid max-w-md grid-cols-5 border-t border-[#E2E8F0] bg-white px-2 py-2",
+        isStatic ? "w-full" : "fixed"
+      )}
+    >
+      {BOTTOM_NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const isActive =
+          pathname === item.href ||
+          (item.href === ROUTES.WISHLIST &&
+            pathname === ROUTES.PRICE_TRACKER) ||
+          (item.href === ROUTES.SEARCH &&
+            pathname?.startsWith(ROUTES.CATEGORIES));
 
-          if (item.isCenter) {
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex flex-col items-center gap-1"
-              >
-                <div className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#5B21B6] text-white shadow-md ring-4 ring-white transition hover:bg-[#4C1D95]">
-                  <Icon className="h-5 w-5" />
-                </div>
-      <span
-        className={cn(
-          "text-[11px]",
-          isActive ? "font-semibold text-[#5B21B6]" : "font-medium text-slate-600"
-        )}
-      >
-        {item.label}
-      </span>
-              </Link>
-            );
-          }
-
+        if (item.isCenter) {
           return (
             <Link
               key={item.href}
               href={item.href}
-              className="flex flex-col items-center gap-1 py-0.5"
+              className={cn(
+                "flex flex-col items-center gap-0.5",
+                isActive ? "text-[#532CD8]" : "text-[#475569]"
+              )}
             >
-              <Icon
-                className={cn(
-                  "h-5 w-5 transition",
-                  isActive ? "text-[#5B21B6]" : "text-slate-500"
-                )}
-              />
-              <span
-                className={cn(
-                  "text-[11px] font-medium",
-                  isActive ? "font-semibold text-[#5B21B6]" : "text-slate-600"
-                )}
-              >
+              <span className="-mt-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#532CD8] text-white shadow-sm transition-colors duration-150 hover:bg-[#6C4CF1]">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] leading-[14px] font-semibold tracking-[0.2px]">
                 {item.label}
               </span>
             </Link>
           );
-        })}
-      </div>
+        }
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "flex flex-col items-center gap-0.5",
+              isActive ? "text-[#532CD8]" : "text-[#475569]"
+            )}
+          >
+            <Icon className="h-5 w-5" />
+            <span className="text-[11px] leading-[14px] font-semibold tracking-[0.2px]">
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
